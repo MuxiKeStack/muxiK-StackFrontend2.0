@@ -39,6 +39,9 @@
   &.drawer_content_side {
     top: 0;
     bottom: 0;
+    /* 让开状态栏和胶囊按钮，标题与页面顶栏标题对齐 */
+    padding-top: 100rpx;
+    box-sizing: border-box;
     border-radius: $radius_lg 0 0 24rpx;
 
     &.drawer_content_left {

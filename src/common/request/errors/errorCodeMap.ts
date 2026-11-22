@@ -33,6 +33,10 @@ export const ERROR_CODE_MAP: Record<number, ErrorCodeMeta> = {
 
   // 签约
   407001: { msg: '重复签约', severity: 'silent', action: 'silent' },
+
+  // 选课助手
+  412001: { msg: '输入参数有误', severity: 'toast' },
+  412002: { msg: '会话不存在或已被删除', severity: 'toast' },
 };
 
 /** 根据错误码获取元信息（未定义则用服务端返回的 msg 兜底） */

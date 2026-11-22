@@ -1,17 +1,8 @@
-import { Text, View } from '@tarojs/components';
 import { memo } from 'react';
 
-import { NavigationBar } from '@/modules/navigation';
+import AiChat from './AiChat';
 
-const Guide: React.FC = memo(() => {
-  return (
-    <View className="flex h-screen w-full flex-col items-center justify-center">
-      <NavigationBar title="选课手册" isTabPage />
-      <Text className="mt-20 text-2xl font-bold" style={{ color: '#999999' }}>
-        敬请期待
-      </Text>
-    </View>
-  );
-});
+/** 手册 tab：AI 选课助手（后端接口就绪前为界面演示 + mock 数据） */
+const Guide: React.FC = memo(() => <AiChat />);
 
 export default Guide;
