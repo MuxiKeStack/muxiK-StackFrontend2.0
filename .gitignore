@@ -16,3 +16,4 @@ node_modules/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+docs/选课助手接口接入说明.md

@@ -75,12 +75,19 @@ const config = {
       enable: true,
       exclude: [
         path.resolve(__dirname, '../src/*.tsx'),
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+
         (module) => module.resource?.indexOf('moduleName') >= 0,
       ],
     },
     webpackChain(chain) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+      // @tarojs/runtime 4.0.6 的 package.json 声明了 "sideEffects": []，
+      // 导致 `import './dom-external/index.js'` 被摇掉，innerHTML 没有实现，
+      // dangerouslySetInnerHTML 什么都不渲染（选课助手的 Markdown 依赖它）
+      chain.module
+        .rule('taro-runtime-side-effects')
+        .test(/[\\/]node_modules[\\/]@tarojs[\\/]runtime[\\/]/)
+        .sideEffects(true);
+
       chain.merge({
         plugin: {
           install: {
@@ -148,9 +155,9 @@ const config = {
 
 module.exports = function (merge) {
   if (process.env.NODE_ENV === 'development') {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-call,@typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     return merge({}, config, require('./dev'));
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return,@typescript-eslint/no-unsafe-call,@typescript-eslint/no-var-requires
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
   return merge({}, config, require('./prod'));
 };

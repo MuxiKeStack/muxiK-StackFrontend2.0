@@ -1,0 +1,59 @@
+.sessionSidebar {
+  /* 抽屉顶部留白 100rpx + 抽屉头约 110rpx + body 上下内边距 60rpx */
+  height: calc(100vh - 270rpx);
+
+  .sessionSidebar_list {
+    @include flex_column;
+  }
+
+  .sessionSidebar_footer {
+    display: block;
+    padding: $space_md 0;
+    text-align: center;
+    font-size: $font_size_caption;
+    color: $color_text_secondary;
+  }
+
+  .sessionSidebar_item {
+    @include flex_column;
+
+    position: relative;
+    padding: $space_md 24rpx;
+    border-radius: $radius_md;
+    margin-bottom: $space_sm;
+
+    &.sessionSidebar_item_hover {
+      background-color: $color_bg_hover;
+    }
+
+    &.active {
+      background-color: rgba(237, 163, 53, 0.12);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8rpx;
+        height: 40rpx;
+        border-radius: $radius_round;
+        background-color: $color_brand;
+      }
+    }
+
+    .sessionSidebar_itemTitle {
+      font-size: $font_size_subtitle;
+      color: $color_text_primary;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sessionSidebar_itemMeta {
+      margin-top: $space_xxs;
+      font-size: $font_size_caption;
+      color: $color_text_secondary;
+    }
+  }
+}
