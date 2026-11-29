@@ -5,6 +5,7 @@ import { KstackAvatar } from '@/common/assets/img/aiChat';
 
 import type { ChatMessage } from '../../model/chatStore';
 import AgentStatus from './AgentStatus';
+import MarkdownText from './MarkdownText';
 
 interface ChatBubbleProps {
   message: ChatMessage;
@@ -39,14 +40,15 @@ const ChatBubble: React.FC<ChatBubbleProps> = memo(({ message }) => {
             <Image className="aiChat_avatar_img" src={KstackAvatar} mode="aspectFill" />
           </View>
           <View className="aiChat_bubble_content aiChat_bubble_content_assistant">
-            {message.content ? (
-              <Text
-                className={`aiChat_bubble_text_assistant ${message.status === 'error' ? 'error' : ''}`}
-                userSelect
-              >
-                {message.content}
-              </Text>
-            ) : null}
+            {message.content &&
+              (message.status === 'error' ? (
+                <Text className="aiChat_bubble_text_assistant error">{message.content}</Text>
+              ) : (
+                <MarkdownText
+                  content={message.content}
+                  streaming={message.status === 'streaming'}
+                />
+              ))}
             {status}
           </View>
         </>

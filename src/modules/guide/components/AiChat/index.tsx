@@ -7,6 +7,7 @@ import {
   FlowerTop,
   NewChatIcon,
   SendIcon,
+  SendIconActive,
   SidebarIcon,
 } from '@/common/assets/img/aiChat';
 import { Drawer, Loading } from '@/common/components';
@@ -52,7 +53,7 @@ const AiChat: React.FC = memo(() => {
     setScrollAnchor((prev) =>
       prev === BOTTOM_ANCHOR_ID ? `${BOTTOM_ANCHOR_ID}-b` : BOTTOM_ANCHOR_ID
     );
-  }, [lastMessage, lastMessage?.content]);
+  }, [lastMessage, lastMessage?.content, isKeyboardShow]);
 
   const handleSend = () => {
     if (!canSend) return;
@@ -67,8 +68,7 @@ const AiChat: React.FC = memo(() => {
 
   const sendButton = (
     <View className={`aiChat_sendButton ${canSend ? 'active' : ''}`} onClick={handleSend}>
-      {/* TODO: 有内容时换带色版 */}
-      <Image className="aiChat_sendButton_icon" src={SendIcon} />
+      <Image className="aiChat_sendButton_icon" src={canSend ? SendIconActive : SendIcon} />
     </View>
   );
 
@@ -106,6 +106,7 @@ const AiChat: React.FC = memo(() => {
               placeholder={PLACEHOLDER}
               placeholderClass="aiChat_inputBox_placeholder"
               maxlength={1000}
+              disableDefaultPadding
               showConfirmBar={false}
               confirmType="send"
               cursorSpacing={80}
@@ -134,6 +135,14 @@ const AiChat: React.FC = memo(() => {
               <ChatBubble key={message.id} message={message} />
             ))}
 
+            {/* scroll-view 的 padding-bottom 在小程序里不生效，用占位块让出输入栏 */}
+            <View
+              className="aiChat_listSpacer"
+              style={
+                // 渐隐带 80 + 胶囊 100 + 留白 24，与 scss 里 .aiChat_listSpacer 保持一致
+                isKeyboardShow ? { height: `calc(${keyboardHeight}px + 204rpx)` } : undefined
+              }
+            />
             <View id={BOTTOM_ANCHOR_ID} />
             <View id={`${BOTTOM_ANCHOR_ID}-b`} />
           </ScrollView>
@@ -143,20 +152,26 @@ const AiChat: React.FC = memo(() => {
             style={isKeyboardShow ? { bottom: `${keyboardHeight}px` } : undefined}
           >
             <View className="aiChat_inputWrap">
-              <Textarea
-                className="aiChat_inputBox"
-                value={draft}
-                placeholder={PLACEHOLDER}
-                placeholderClass="aiChat_inputBox_placeholder"
-                maxlength={1000}
-                autoHeight
-                fixed
-                adjustPosition={false}
-                showConfirmBar={false}
-                confirmType="send"
-                onInput={(e) => setDraft(e.detail.value)}
-                onConfirm={handleSend}
-              />
+              <View className="aiChat_inputArea">
+                {/* 原生 placeholder 在真机上不受 CSS 行高控制，自己画一个，由 flex 居中 */}
+                {/* 常驻节点，只切换可见性；增删节点会让原生输入框重新排版，出现抖动 */}
+                <Text className={`aiChat_inputPlaceholder ${draft ? 'hidden' : ''}`}>
+                  {PLACEHOLDER}
+                </Text>
+                <Textarea
+                  className="aiChat_inputBox"
+                  value={draft}
+                  maxlength={1000}
+                  autoHeight
+                  fixed
+                  adjustPosition={false}
+                  disableDefaultPadding
+                  showConfirmBar={false}
+                  confirmType="send"
+                  onInput={(e) => setDraft(e.detail.value)}
+                  onConfirm={handleSend}
+                />
+              </View>
               {sendButton}
             </View>
           </View>

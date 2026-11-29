@@ -1,4 +1,13 @@
 $aiChat_bg: #f5f5f5;
+/* 底部输入栏两侧留白，越大越窄 */
+$aiChat_input_gutter: 48rpx;
+/* 底部胶囊输入框单行时的高度 */
+$aiChat_input_height: 100rpx;
+/* 自定义 tabBar 实际高度：height 7vh + 上下 padding 12rpx。
+   自定义组件内不受全局 border-box 影响，padding 会加到高度上 */
+$aiChat_tabbar_offset: calc(7vh + 24rpx);
+/* 输入栏上方渐隐带高度 */
+$aiChat_fade_height: 80rpx;
 
 .aiChat_page {
   @include flex_column;
@@ -144,12 +153,16 @@ $flower_bottom_bottom: calc(7vh + 160rpx);
   min-height: 0;
   width: 100%;
   box-sizing: border-box;
-  /* 底部让出输入栏 + tabBar */
-  padding: $space_md 30rpx calc(7vh + 230rpx);
+  padding: $space_md 30rpx 0;
 
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* tabBar 7vh + 渐隐带 + 胶囊 112 + 底部留白；滚到底时最后一条完全露出 */
+.aiChat_listSpacer {
+  height: calc(#{$aiChat_tabbar_offset} + #{$aiChat_fade_height} + #{$aiChat_input_height} + 24rpx);
 }
 
 .aiChat_bubble_row {
@@ -225,6 +238,195 @@ $flower_bottom_bottom: calc(7vh + 160rpx);
   }
 }
 
+/* ---------- 助手回复 Markdown ---------- */
+/* plugin-html 把标签转成组件并加 h5-标签名 类名 */
+
+.aiMd {
+  font-size: $font_size_body;
+  line-height: 1.65;
+  color: $color_text_dark;
+  word-break: break-all;
+
+  .h5-p {
+    margin: 0 0 16rpx;
+  }
+
+  .h5-h1,
+  .h5-h2,
+  .h5-h3,
+  .h5-h4 {
+    margin: 28rpx 0 12rpx;
+    font-weight: $font_weight_bold;
+    line-height: 1.4;
+    color: $color_text_heading;
+  }
+
+  .h5-h1 {
+    font-size: 36rpx;
+  }
+
+  .h5-h2 {
+    font-size: 33rpx;
+  }
+
+  .h5-h3,
+  .h5-h4 {
+    font-size: 30rpx;
+  }
+
+  .h5-ul,
+  .h5-ol {
+    margin: 8rpx 0 16rpx;
+    padding-left: 40rpx;
+  }
+
+  .h5-ul {
+    list-style-type: disc;
+  }
+
+  .h5-ol {
+    list-style-type: decimal;
+  }
+
+  .h5-li {
+    display: list-item;
+    margin: 6rpx 0;
+
+    .h5-p {
+      margin: 0;
+    }
+
+    .h5-ul,
+    .h5-ol {
+      margin: 4rpx 0;
+    }
+  }
+
+  .h5-strong,
+  .h5-b {
+    font-weight: $font_weight_bold;
+    color: $color_text_heading;
+  }
+
+  .h5-em,
+  .h5-i {
+    font-style: italic;
+  }
+
+  .h5-del,
+  .h5-s {
+    text-decoration: line-through;
+  }
+
+  /* 行内代码 */
+  .h5-code {
+    padding: 2rpx 8rpx;
+    border-radius: 6rpx;
+    background-color: #f5f5f5;
+    font-family: Menlo, Consolas, monospace;
+    font-size: 24rpx;
+    color: $color_brand_accent;
+  }
+
+  /* 代码块 */
+  .h5-pre {
+    margin: 12rpx 0 16rpx;
+    padding: 20rpx 24rpx;
+    border-radius: $radius_md;
+    background-color: #f6f6f6;
+    overflow-x: auto;
+    white-space: pre;
+    word-break: normal;
+
+    .h5-code {
+      padding: 0;
+      background: transparent;
+      color: $color_text_dark;
+      line-height: 1.5;
+    }
+  }
+
+  .h5-blockquote {
+    margin: 12rpx 0 16rpx;
+    padding: 4rpx 0 4rpx 20rpx;
+    border-left: 6rpx solid $color_brand_golden;
+    color: $color_text_medium;
+  }
+
+  .h5-hr {
+    margin: 24rpx 0;
+    border: none;
+    border-top: 2rpx solid $color_divider;
+  }
+
+  /* 表格太宽时横向滚动 */
+  .h5-table {
+    display: block;
+    margin: 12rpx 0 16rpx;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 24rpx;
+  }
+
+  .h5-thead {
+    display: table-header-group;
+  }
+
+  .h5-tbody {
+    display: table-row-group;
+  }
+
+  .h5-tr {
+    display: table-row;
+  }
+
+  .h5-th,
+  .h5-td {
+    display: table-cell;
+    padding: 10rpx 16rpx;
+    border: 2rpx solid $color_divider;
+    white-space: nowrap;
+  }
+
+  .h5-th {
+    background-color: #fafafa;
+    font-weight: $font_weight_bold;
+  }
+
+  .h5-a,
+  .h5-span {
+    display: inline;
+  }
+
+  .aiMd_link {
+    color: $color_brand_accent;
+    text-decoration: underline;
+  }
+
+  /* breaks: true 产生的换行 */
+  .h5-br::before {
+    content: '\A';
+    white-space: pre-line;
+  }
+
+  /* 去掉首尾多余间距，气泡内边距由外层控制 */
+  .h5-h1:first-child,
+  .h5-h2:first-child,
+  .h5-h3:first-child,
+  .h5-h4:first-child {
+    margin-top: 0;
+  }
+
+  .h5-p:last-child,
+  .h5-ul:last-child,
+  .h5-ol:last-child,
+  .h5-pre:last-child,
+  .h5-blockquote:last-child,
+  .h5-table:last-child {
+    margin-bottom: 0;
+  }
+}
+
 /* ---------- 生成中状态行 ---------- */
 
 .agentStatus {
@@ -279,6 +481,7 @@ $flower_bottom_bottom: calc(7vh + 160rpx);
 }
 
 @keyframes agentStatus_pulse {
+
   0%,
   100% {
     transform: scale(0.7);
@@ -298,6 +501,7 @@ $flower_bottom_bottom: calc(7vh + 160rpx);
 }
 
 @keyframes agentStatus_breathe {
+
   0%,
   100% {
     opacity: 1;
@@ -316,44 +520,96 @@ $flower_bottom_bottom: calc(7vh + 160rpx);
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 7vh;
+  bottom: $aiChat_tabbar_offset;
   align-items: flex-end;
-  padding: $space_sm 24rpx calc(12rpx + env(safe-area-inset-bottom) / 2);
-  background-color: $aiChat_bg;
+  padding: $aiChat_fade_height $aiChat_input_gutter 16rpx;
+  /* 上沿透明，往下渐变成页面底色，滚到这里的文字逐渐淡出 */
+  background: linear-gradient(to bottom,
+      rgba(245, 245, 245, 0) 0,
+      $aiChat_bg $aiChat_fade_height );
   z-index: 100;
+  /* 渐隐带不挡住下面消息的点击和滑动 */
+  pointer-events: none;
 
   &.aiChat_inputBar_keyboard {
     padding-bottom: 12rpx;
   }
+
+  /* 底色往下延伸垫到 tabBar 底下，盖住两者换算误差留下的缝 */
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 40rpx;
+    background-color: $aiChat_bg;
+  }
 }
 
-/* 胶囊输入框 */
+/* 胶囊输入框：flex 一行 [输入框][按钮]，align-items: center 负责垂直居中 */
+$aiChat_send_size: 64rpx;
+
 .aiChat_inputWrap {
   position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   width: 100%;
+  min-height: $aiChat_input_height;
+  padding: 12rpx 18rpx 12rpx 36rpx;
   box-sizing: border-box;
-  min-height: 112rpx;
   border-radius: 999rpx;
   background-color: $color_bg_page;
   box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.1);
 
+  .aiChat_inputArea {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: $aiChat_send_size;
+    display: flex;
+    align-items: center;
+  }
+
+  .aiChat_inputPlaceholder {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    font-size: $font_size_body;
+    color: $color_text_hint;
+    pointer-events: none;
+
+    &.hidden {
+      visibility: hidden;
+    }
+  }
+
   .aiChat_inputBox {
+    position: relative;
+    flex: 1;
     width: 100%;
-    min-height: 112rpx;
-    max-height: 240rpx;
-    /* (112 - 行高40) / 2 */
-    padding: 36rpx 110rpx 36rpx 40rpx;
+    min-width: 0;
+    /* 空和有字时都至少一行高，避免清空瞬间高度变化 */
+    min-height: 40rpx;
+    max-height: 200rpx;
+    margin: 0;
+    padding: 0;
     background-color: transparent;
-    border-radius: 999rpx;
     font-size: $font_size_body;
     color: $color_text_dark;
-    line-height: 1.4;
-    box-sizing: border-box;
+    line-height: 40rpx;
   }
 
   .aiChat_sendButton {
-    right: 22rpx;
-    bottom: 24rpx;
+    position: static;
+    flex-shrink: 0;
+    margin-left: $space_sm;
   }
 }
 
@@ -366,8 +622,8 @@ $flower_bottom_bottom: calc(7vh + 160rpx);
   @include flex_center;
 
   position: absolute;
-  width: 64rpx;
-  height: 64rpx;
+  width: $aiChat_send_size;
+  height: $aiChat_send_size;
   border-radius: $radius_round;
   background-color: $color_bg_hover;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);

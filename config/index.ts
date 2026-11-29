@@ -80,6 +80,14 @@ const config = {
       ],
     },
     webpackChain(chain) {
+      // @tarojs/runtime 4.0.6 的 package.json 声明了 "sideEffects": []，
+      // 导致 `import './dom-external/index.js'` 被摇掉，innerHTML 没有实现，
+      // dangerouslySetInnerHTML 什么都不渲染（选课助手的 Markdown 依赖它）
+      chain.module
+        .rule('taro-runtime-side-effects')
+        .test(/[\\/]node_modules[\\/]@tarojs[\\/]runtime[\\/]/)
+        .sideEffects(true);
+
       chain.merge({
         plugin: {
           install: {
